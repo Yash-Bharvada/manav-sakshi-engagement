@@ -1,0 +1,385 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { cueProgress, invitation } from "@/config/invitation";
+
+type Phase = "loading" | "gate" | "waiting" | "intro" | "handoff" | "loop" | "complete" | "fallback";
+const { cues, media } = invitation;
+
+function SoundIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 9h4l5-4v14l-5-4H4z" />
+      {muted ? <path d="m17 9 5 6m0-6-5 6" /> : <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M19 6a8 8 0 0 1 0 12" /></>}
+    </svg>
+  );
+}
+
+/** Wait for a decoded frame to be submitted for painting, not merely metadata. */
+function afterPaint(video: HTMLVideoElement, callback: () => void) {
+  if (typeof video.requestVideoFrameCallback === "function") {
+    const handle = video.requestVideoFrameCallback(() => {
+      requestAnimationFrame(callback);
+    });
+    return () => video.cancelVideoFrameCallback(handle);
+  }
+  let second = 0;
+  const first = requestAnimationFrame(() => {
+    second = requestAnimationFrame(callback);
+  });
+  return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); };
+}
+
+export default function OpeningReveal() {
+  const [phase, setPhase] = useState<Phase>("loading");
+  const phaseRef = useRef<Phase>("loading");
+  const [unlocked, setUnlocked] = useState(false);
+  const unlockedRef = useRef(false);
+  const reducedRef = useRef(false);
+  const [muted, setMuted] = useState(false);
+  const intro = useRef<HTMLVideoElement>(null);
+  const loop = useRef<HTMLVideoElement>(null);
+  const hero = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const mediaLayer = useRef<HTMLDivElement>(null);
+  const captionLayer = useRef<HTMLDivElement>(null);
+  const revealRoot = useRef<HTMLDivElement>(null);
+  const cueRoot = useRef<HTMLButtonElement>(null);
+  const fadeLayer = useRef<HTMLDivElement>(null);
+  const readingShade = useRef<HTMLDivElement>(null);
+  const paintCleanup = useRef<(() => void) | null>(null);
+  const watchdog = useRef<number | undefined>(undefined);
+  const frame = useRef(0);
+
+  const changePhase = useCallback((next: Phase) => {
+    phaseRef.current = next;
+    setPhase(next);
+  }, []);
+
+  const unlock = useCallback(() => {
+    if (!unlockedRef.current) {
+      unlockedRef.current = true;
+      setUnlocked(true);
+    }
+  }, []);
+
+  /** Every reveal is evaluated against the actual media clock. */
+  const draw = useCallback((time: number) => {
+    const root = revealRoot.current;
+    if (!root) return;
+    const show = (key: string, at: number, duration: number = cues.fadeDuration) => {
+      const progress = cueProgress(time, at, duration);
+      const el = root.querySelector<HTMLElement>('[data-cue="' + key + '"]');
+      if (el) el.style.opacity = String(progress);
+      return { progress, el };
+    };
+    show("lead", cues.leadIn);
+    const revealName = (key: string, at: number) => {
+      const { progress, el } = show(key, at, cues.handwritingDuration);
+      if (!el) return;
+      if (reducedRef.current) {
+        el.style.clipPath = "none";
+      } else {
+        el.style.opacity = progress > 0 ? "1" : "0";
+        el.style.clipPath = "inset(-35% " + (100 - 125 * progress) + "% -35% -25%)";
+      }
+    };
+    revealName("groom", cues.groom);
+    const connector = show("connector", cues.connector, cues.connectorDuration);
+    if (connector.el) connector.el.style.transform = reducedRef.current ? "none" : "scale(" + (0.82 + 0.18 * connector.progress) + ")";
+    revealName("bride", cues.bride);
+    show("invitation", cues.invitation);
+    show("date", cues.date);
+    show("venue", cues.venue);
+    const scrollProgress = cueProgress(time, cues.scroll, cues.scrollCueDuration);
+    if (cueRoot.current) cueRoot.current.style.opacity = String(scrollProgress);
+    if (readingShade.current) readingShade.current.style.opacity = String(cueProgress(time, cues.leadIn - 0.35, 0.7));
+    if (time >= cues.scroll) unlock();
+  }, [unlock]);
+
+  const clearWatchdog = useCallback(() => {
+    window.clearTimeout(watchdog.current);
+    watchdog.current = undefined;
+  }, []);
+
+  const fallback = useCallback(() => {
+    clearWatchdog();
+    paintCleanup.current?.();
+    paintCleanup.current = null;
+    cancelAnimationFrame(frame.current);
+    intro.current?.pause();
+    loop.current?.pause();
+    draw(Infinity);
+    unlock();
+    changePhase("fallback");
+  }, [changePhase, clearWatchdog, draw, unlock]);
+
+  const armWatchdog = useCallback(() => {
+    clearWatchdog();
+    watchdog.current = window.setTimeout(fallback, cues.playbackTimeoutMs);
+  }, [clearWatchdog, fallback]);
+
+  useEffect(() => {
+    const oldRestoration = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMotion = () => { reducedRef.current = motion.matches; };
+    updateMotion();
+    motion.addEventListener("change", updateMotion);
+    let active = true;
+    const image = new Image();
+    const posterReady = new Promise<void>((resolve) => {
+      image.onload = () => resolve();
+      image.onerror = () => resolve(); // Even a missing poster must not trap the guest.
+      image.src = media.poster;
+      if (image.complete) resolve();
+    });
+    const fontsReady = "fonts" in document
+      ? Promise.allSettled([
+          document.fonts.load('400 20px "Cormorant Garamond"'),
+          document.fonts.load('italic 400 20px "Cormorant Garamond"'),
+          document.fonts.load('400 72px "Allura"'),
+          document.fonts.ready,
+        ])
+      : Promise.resolve();
+    void Promise.all([posterReady, fontsReady]).then(() => {
+      if (active) changePhase("gate");
+    });
+    return () => {
+      active = false;
+      history.scrollRestoration = oldRestoration;
+      motion.removeEventListener("change", updateMotion);
+      clearWatchdog();
+      paintCleanup.current?.();
+      cancelAnimationFrame(frame.current);
+    };
+  }, [changePhase, clearWatchdog]);
+
+  useEffect(() => {
+    const html = document.documentElement;
+    if (!unlocked) {
+      html.classList.add("scroll-locked");
+      window.scrollTo(0, 0);
+    } else {
+      html.classList.remove("scroll-locked");
+    }
+    return () => { html.classList.remove("scroll-locked"); };
+  }, [unlocked]);
+
+  useEffect(() => {
+    if (!unlocked || !hero.current || !stage.current) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const timeline = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: hero.current,
+          start: "top top",
+          end: () => "+=" + (stage.current?.clientHeight ?? window.innerHeight) * cues.scrollPinScreens,
+          pin: stage.current,
+          pinSpacing: true,
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      });
+      timeline.to(captionLayer.current, { y: -cues.scrollTextTravel, opacity: 0, duration: 1 }, 0);
+      timeline.to(mediaLayer.current, { scale: cues.scrollScale, duration: 1 }, 0);
+      timeline.to(fadeLayer.current, { opacity: 1, duration: 1 }, 0);
+      ScrollTrigger.refresh();
+    });
+    return () => mm.revert();
+  }, [unlocked]);
+
+  const tick = useCallback(function tick() {
+    if (phaseRef.current !== "intro") return;
+    const video = intro.current;
+    if (video) draw(video.currentTime);
+    frame.current = requestAnimationFrame(tick);
+  }, [draw]);
+
+  function start() {
+    if (phaseRef.current !== "gate") return;
+    const video = intro.current;
+    if (!video) { fallback(); return; }
+    // Deliberately synchronous: do not move play() into an effect or await before it.
+    video.muted = false;
+    video.volume = 1;
+    setMuted(false);
+    changePhase("waiting");
+    armWatchdog();
+    try {
+      const playback = video.play();
+      void playback.catch(fallback);
+    } catch {
+      fallback();
+    }
+  }
+
+  function onIntroPlaying() {
+    if (phaseRef.current === "intro") {
+      armWatchdog();
+      return;
+    }
+    if (phaseRef.current !== "waiting" || !intro.current) return;
+    const video = intro.current;
+    paintCleanup.current?.();
+    paintCleanup.current = afterPaint(video, () => {
+      if (phaseRef.current !== "waiting") return;
+      changePhase("intro");
+      armWatchdog();
+      draw(video.currentTime);
+      cancelAnimationFrame(frame.current);
+      frame.current = requestAnimationFrame(tick);
+    });
+  }
+
+  function onTimeUpdate() {
+    if (phaseRef.current !== "intro" || !intro.current) return;
+    draw(intro.current.currentTime);
+    if (!intro.current.paused) armWatchdog();
+  }
+
+  function onIntroEnded() {
+    if (phaseRef.current !== "intro" && phaseRef.current !== "waiting") return;
+    clearWatchdog();
+    cancelAnimationFrame(frame.current);
+    draw(Infinity);
+    unlock();
+    const next = loop.current;
+    if (!media.loopMatchesIntro || !next) {
+      // The original intro stays visible on its last frame. Never flash a mismatched curtain.
+      changePhase("complete");
+      return;
+    }
+    changePhase("handoff");
+    next.muted = true;
+    try {
+      next.currentTime = 0;
+      armWatchdog();
+      void next.play().catch(() => {
+        clearWatchdog();
+        changePhase("complete");
+      });
+    } catch {
+      clearWatchdog();
+      changePhase("complete");
+    }
+  }
+
+  function onLoopPlaying() {
+    if (phaseRef.current !== "handoff" || !loop.current) return;
+    paintCleanup.current?.();
+    paintCleanup.current = afterPaint(loop.current, () => {
+      if (phaseRef.current !== "handoff") return;
+      clearWatchdog();
+      changePhase("loop");
+    });
+  }
+
+  function toggleSound() {
+    if (!intro.current) return;
+    intro.current.muted = !intro.current.muted;
+    setMuted(intro.current.muted);
+  }
+
+  const showIntro = phase === "intro" || phase === "handoff" || phase === "complete" || phase === "loop";
+  const gateVisible = phase === "gate";
+  const waiting = phase === "waiting";
+  const showMute = waiting || phase === "intro";
+
+  return (
+    <section ref={hero} className="opening-hero" aria-label={invitation.pageTitle} data-phase={phase} data-locked={!unlocked}>
+      <div ref={stage} className="opening-stage stage-width">
+        <div ref={mediaLayer} className="media-stack" aria-hidden="true">
+          <img className="stage-media" src={media.poster} alt="" fetchPriority="high" />
+          <img className="stage-media ending-poster" src={media.posterEnd} alt="" data-visible={phase === "fallback"} />
+          <video
+            ref={intro}
+            className="stage-media intro-video"
+            data-visible={showIntro}
+            src={media.intro}
+            poster={media.poster}
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            onPlaying={onIntroPlaying}
+            onTimeUpdate={onTimeUpdate}
+            onEnded={onIntroEnded}
+            onError={() => { if (phaseRef.current === "waiting" || phaseRef.current === "intro") fallback(); }}
+          />
+          <video
+            ref={loop}
+            className="stage-media dance-video"
+            data-visible={phase === "loop"}
+            style={{ transitionDuration: cues.handoffFadeDuration + "s" }}
+            src={media.loop}
+            poster={media.posterEnd}
+            muted
+            loop
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            onPlaying={onLoopPlaying}
+            onError={() => { if (phaseRef.current === "handoff" || phaseRef.current === "loop") { clearWatchdog(); changePhase("complete"); } }}
+          />
+        </div>
+
+        <div className="stage-vignette" aria-hidden="true" />
+        <div ref={readingShade} className="reading-shade" aria-hidden="true" />
+
+        <div ref={captionLayer} className="caption-layer">
+          <div ref={revealRoot} className="reveal-copy" aria-hidden={!unlocked}>
+            <p className="lead-in" data-cue="lead">{invitation.namesLeadIn}</p>
+            <h1 className="names" aria-label={invitation.groomName + " and " + invitation.brideName}>
+              <span className="script-name" data-cue="groom">{invitation.groomName}</span>
+              <span className="connector" data-cue="connector">{invitation.nameConnector}</span>
+              <span className="script-name" data-cue="bride">{invitation.brideName}</span>
+            </h1>
+            <p className="invite-text" data-cue="invitation">{invitation.inviteText}</p>
+            <p className="date-text" data-cue="date">{invitation.date}</p>
+            <p className="venue-text" data-cue="venue">{invitation.venue}</p>
+          </div>
+          <button ref={cueRoot} className="scroll-cue" type="button" disabled={!unlocked} aria-hidden={!unlocked}
+            onClick={() => document.getElementById("save-the-date")?.scrollIntoView({ behavior: reducedRef.current ? "auto" : "smooth" })}>
+            <span>{invitation.scrollCueText}</span>
+            <svg viewBox="0 0 24 18" width="24" height="18" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
+              <path d="m3 4 9 9 9-9" />
+            </svg>
+          </button>
+        </div>
+
+        <div ref={fadeLayer} className="scroll-fade" aria-hidden="true" />
+
+        <div className="opening-gate" data-visible={gateVisible} aria-hidden={!gateVisible}>
+          <div className="gate-top">
+            <p>{invitation.gateTopTagline}</p>
+            <span className="monogram">{invitation.monogram}</span>
+          </div>
+          <div className="gate-bottom">
+            <button type="button" className="reveal-button" disabled={!gateVisible} onClick={start}>{invitation.ctaLabel}</button>
+            <p>{invitation.ctaSubtitle}</p>
+            <span className="gate-rule" aria-hidden="true" />
+          </div>
+        </div>
+
+        {phase === "loading" && (
+          <div className="loader-overlay" role="status">
+            <span className="spinner" aria-hidden="true" />
+            <p>{invitation.loaderText}</p>
+          </div>
+        )}
+        {waiting && <div className="playback-spinner" role="status" aria-label={invitation.startingLabel}><span className="spinner" aria-hidden="true" /></div>}
+        {showMute && (
+          <button className="sound-button" type="button" onClick={toggleSound} aria-label={muted ? invitation.soundOffLabel : invitation.soundOnLabel} aria-pressed={muted}>
+            <SoundIcon muted={muted} />
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
