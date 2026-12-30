@@ -11,6 +11,7 @@
     "verify:browser": "node scripts/verify-browser.cjs"
   },
   "dependencies": {
+    "framer-motion": "15.0.4",
     "gsap": "3.15.1",
     "next": "15.5.31",
     "react": "19.3.1",
