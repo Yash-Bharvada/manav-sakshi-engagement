@@ -10,7 +10,7 @@ type IstDate = { year: number; month: number; day: number };
 const TIME_ZONE = "Asia/Kolkata";
 const ENGAGEMENT: IstDate = { year: 2027, month: 2, day: 7 };
 const MS_PER_DAY = 86_400_000;
-const BOARD_COLS = 16;
+const BOARD_COLS = 22;
 
 const MONTHS = [
   "January",
@@ -55,16 +55,17 @@ function getTodayInIst(): IstDate {
 }
 
 function centerOnBoard(text: string): string {
-  const pad = Math.max(0, BOARD_COLS - text.length);
-  const left = Math.floor(pad / 2);
-  return " ".repeat(left) + text + " ".repeat(pad - left);
+  const start = Math.max(0, Math.floor((BOARD_COLS - text.length) / 2));
+  return " ".repeat(start) + text;
 }
 
 const BOARD_ROWS = [
-  centerOnBoard("MANAV & SAKSHI'S"),
-  centerOnBoard("ENGAGEMENT"),
+  "",
+  centerOnBoard("MANAV & SAKSHI"),
+  "",
   centerOnBoard("07 . 02 . 2027"),
   centerOnBoard(weekdayOf(ENGAGEMENT).toUpperCase()),
+  "",
 ];
 
 export function SaveTheDateSection({ className }: { className?: string }) {
@@ -136,14 +137,11 @@ export function SaveTheDateSection({ className }: { className?: string }) {
         <div
           className="std-board"
           role="img"
-          aria-label={`Split-flap board reading Manav and Sakshi's engagement, 07 02 2027, ${weekdayOf(ENGAGEMENT)}`}
+          aria-label={`Split-flap board reading Manav and Sakshi, 07 02 2027, ${weekdayOf(ENGAGEMENT)}`}
         >
           <TextFlippingBoard
             key={entered ? "board-entered" : "board-idle"}
             rows={BOARD_ROWS}
-            boardRows={BOARD_ROWS.length}
-            boardCols={BOARD_COLS}
-            duration={1.3}
             className="std-board__flaps border-0 shadow-none"
           />
         </div>
