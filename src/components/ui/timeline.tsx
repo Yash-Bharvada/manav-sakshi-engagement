@@ -104,7 +104,7 @@ function TimelineMilestone({
           y: cardY,
           scale: cardScale,
         }}
-        className="relative w-full pl-12 pr-0 sm:pl-14 md:pl-2"
+        className="relative min-w-0 flex-1 pl-12 pr-0 sm:pl-14 md:pl-2"
       >
         <div className="w-full">
           <h3 className="mb-2.5 text-[22px] font-semibold leading-none tracking-[0.04em] tabular-nums text-[#f4e2c2] md:hidden">
@@ -177,7 +177,7 @@ export const Timeline = ({
           duration: reduced ? 0.15 : 0.6,
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="mx-auto max-w-3xl px-2 pb-6 pt-1 text-center md:px-6 md:pb-10"
+        className="mx-auto max-w-3xl px-2 pb-5 pt-2 text-center md:px-6 md:pb-8 md:pt-3"
       >
         <div>
           {eyebrow ? <p className="ceremony-eyebrow">{eyebrow}</p> : null}
@@ -185,7 +185,7 @@ export const Timeline = ({
             {heading}
           </h2>
           {subheading ? (
-            <p className="mx-auto mt-4 max-w-md text-base italic leading-relaxed text-[#f7efe6]/78 md:text-lg">
+            <p className="mx-auto mt-2.5 max-w-md text-base italic leading-relaxed text-[#f7efe6]/78 md:text-lg">
               {subheading}
             </p>
           ) : null}

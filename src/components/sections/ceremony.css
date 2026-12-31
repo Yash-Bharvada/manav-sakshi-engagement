@@ -45,19 +45,22 @@
 }
 
 .ceremony-title {
-  margin: 4px 0 0;
-  padding: 0 0.12em 0.14em;
-  font-family: var(--cer-script);
-  font-size: clamp(58px, 17.4vw, 76px);
-  font-weight: 400;
-  line-height: 0.95;
+  margin: 0 auto;
+  padding: 0 0.08em 0.12em;
+  max-width: 22ch;
+  font-family: var(--cer-serif);
+  font-size: clamp(36px, 8.2vw, 56px);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
   text-wrap: balance;
   color: var(--cer-gold);
-  background: linear-gradient(180deg, #fff7ea 0%, #f4e2c2 32%, #e6c999 60%, #b78a52 100%);
+  background: linear-gradient(180deg, #fff7ea 0%, #f4e2c2 38%, #e6c999 72%, #c9a166 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 8px 22px rgba(230, 201, 153, 0.2));
+  filter: drop-shadow(0 6px 20px rgba(230, 201, 153, 0.16));
 }
 
 /* ---------- Tidy timeline event card ---------- */
@@ -134,7 +137,7 @@
   }
 
   .ceremony-title {
-    font-size: 56px;
+    font-size: 32px;
   }
 
   .ceremony-card__inner {

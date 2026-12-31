@@ -22,8 +22,8 @@ export const invitation = {
   },
   ceremony: {
     eyebrow: "",
-    title: "Ceremony",
-    subtitle: "Follow the celebration as each chapter unfolds.",
+    title: "Follow the celebration as each chapter unfolds.",
+    subtitle: "",
     events: [
       {
         id: "arrival",

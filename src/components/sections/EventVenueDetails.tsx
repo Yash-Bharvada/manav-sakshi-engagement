@@ -272,11 +272,14 @@ export function EventVenueDetails() {
 
         {/* Right Column: Embedded Google Map + Full-Width Get Directions */}
         <div className="flex h-full min-w-0 flex-col gap-3 sm:gap-4">
-          <div className="venue-map-frame relative h-64 w-full overflow-hidden rounded-xl border border-border bg-background/60 shadow-inner sm:h-72 md:h-auto md:min-h-[22rem] md:flex-1">
+          <div className="venue-map-frame h-72 w-full overflow-hidden rounded-xl border border-border bg-background/60 shadow-inner md:h-auto md:flex-1">
             <iframe
               src={map.iframeSrc}
               title={map.iframeTitle}
-              className="absolute inset-0 h-full w-full border-0"
+              width="100%"
+              height="100%"
+              style={{ border: 0 }}
+              className="block h-full w-full border-0"
               allowFullScreen
               loading="lazy"
               referrerPolicy="strict-origin-when-cross-origin"
