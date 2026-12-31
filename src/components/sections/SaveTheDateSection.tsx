@@ -60,12 +60,10 @@ function centerOnBoard(text: string): string {
 }
 
 const BOARD_ROWS = [
-  "",
   centerOnBoard("MANAV & SAKSHI"),
   "",
   centerOnBoard("07 . 02 . 2027"),
   centerOnBoard(weekdayOf(ENGAGEMENT).toUpperCase()),
-  "",
 ];
 
 export function SaveTheDateSection({ className }: { className?: string }) {

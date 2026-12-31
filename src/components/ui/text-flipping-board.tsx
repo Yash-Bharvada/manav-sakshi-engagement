@@ -364,8 +364,10 @@ export function TextFlippingBoard({
   const stepMs = BASE_STEP_MS * scale;
   const flipDur = Math.min(0.6, Math.max(0.15, BASE_FLIP_S * scale));
 
+  const rowCount = rows?.length ?? BOARD_ROWS;
+
   const board = useMemo(() => {
-    const grid: ParsedCell[][] = Array.from({ length: BOARD_ROWS }, () =>
+    const grid: ParsedCell[][] = Array.from({ length: rowCount }, () =>
       Array.from({ length: BOARD_COLS }, () => ({
         type: "char" as const,
         value: " ",
@@ -373,11 +375,11 @@ export function TextFlippingBoard({
     );
 
     if (text) {
-      const lines = wrapText(text, BOARD_COLS).slice(0, BOARD_ROWS);
-      const startRow = Math.max(0, Math.floor((BOARD_ROWS - lines.length) / 2));
+      const lines = wrapText(text, BOARD_COLS).slice(0, rowCount);
+      const startRow = Math.max(0, Math.floor((rowCount - lines.length) / 2));
       lines.forEach((line, i) => {
         const row = startRow + i;
-        if (row >= BOARD_ROWS) return;
+        if (row >= rowCount) return;
         const parsed = parseRow(line);
         const startCol = Math.max(
           0,
@@ -391,7 +393,7 @@ export function TextFlippingBoard({
       });
     } else if (rows) {
       rows.forEach((row, r) => {
-        if (r >= BOARD_ROWS) return;
+        if (r >= rowCount) return;
         const parsed = parseRow(row);
         parsed.forEach((cell, c) => {
           if (c < BOARD_COLS) {
@@ -402,7 +404,7 @@ export function TextFlippingBoard({
     }
 
     return grid;
-  }, [rows, text]);
+  }, [rows, text, rowCount]);
 
   return (
     <div
