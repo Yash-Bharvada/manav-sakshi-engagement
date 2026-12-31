@@ -43,6 +43,7 @@ export default function OpeningReveal() {
   const intro = useRef<HTMLVideoElement>(null);
   const loop = useRef<HTMLVideoElement>(null);
   const bgMusic = useRef<HTMLAudioElement>(null);
+  const introMutedRef = useRef(false);
   const bgmActiveRef = useRef(false);
   const bgmFadeFrame = useRef(0);
   const hero = useRef<HTMLElement>(null);
@@ -106,7 +107,16 @@ export default function OpeningReveal() {
     watchdog.current = undefined;
   }, []);
 
+  const muteIntroAudio = useCallback(() => {
+    introMutedRef.current = true;
+    if (intro.current) {
+      intro.current.muted = true;
+    }
+  }, []);
+
   const startBgMusic = useCallback(() => {
+    // Always silence the intro video's original dancing music once the swap point is reached.
+    muteIntroAudio();
     const audio = bgMusic.current;
     if (!audio || bgmActiveRef.current) return;
     bgmActiveRef.current = true;
@@ -118,7 +128,7 @@ export default function OpeningReveal() {
     const fadeIn = () => {
       const target = media.bgMusicVolume;
       const startTime = performance.now();
-      const durationMs = 1500;
+      const durationMs = cues.bgMusicFadeMs;
       const step = (now: number) => {
         if (!bgmActiveRef.current || !bgMusic.current) return;
         const progress = Math.min(1, (now - startTime) / durationMs);
@@ -136,7 +146,7 @@ export default function OpeningReveal() {
     } else {
       fadeIn();
     }
-  }, []);
+  }, [muteIntroAudio]);
 
   const fallback = useCallback(() => {
     clearWatchdog();
@@ -233,15 +243,24 @@ export default function OpeningReveal() {
   const tick = useCallback(function tick() {
     if (phaseRef.current !== "intro") return;
     const video = intro.current;
-    if (video) draw(video.currentTime);
+    if (video) {
+      draw(video.currentTime);
+      if (video.currentTime >= cues.introMuteAt) {
+        muteIntroAudio();
+      }
+      if (video.currentTime >= cues.bgMusicStart) {
+        startBgMusic();
+      }
+    }
     frame.current = requestAnimationFrame(tick);
-  }, [draw]);
+  }, [draw, muteIntroAudio, startBgMusic]);
 
   function start() {
     if (phaseRef.current !== "gate") return;
     const video = intro.current;
     if (!video) { fallback(); return; }
     // Deliberately synchronous: do not move play() into an effect or await before it.
+    introMutedRef.current = false;
     video.muted = false;
     video.volume = 1;
     mutedRef.current = false;
@@ -294,6 +313,12 @@ export default function OpeningReveal() {
   function onTimeUpdate() {
     if (phaseRef.current !== "intro" || !intro.current) return;
     draw(intro.current.currentTime);
+    if (intro.current.currentTime >= cues.introMuteAt) {
+      muteIntroAudio();
+    }
+    if (intro.current.currentTime >= cues.bgMusicStart) {
+      startBgMusic();
+    }
     if (!intro.current.paused) armWatchdog();
   }
 
@@ -340,7 +365,8 @@ export default function OpeningReveal() {
     mutedRef.current = nextMuted;
     setMuted(nextMuted);
     if (intro.current) {
-      intro.current.muted = nextMuted;
+      // Keep the intro video's original dancing music muted after the curtain-opening sound ends.
+      intro.current.muted = introMutedRef.current || bgmActiveRef.current ? true : nextMuted;
     }
     if (bgMusic.current) {
       bgMusic.current.muted = nextMuted;

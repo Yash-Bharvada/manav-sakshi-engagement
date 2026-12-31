@@ -81,10 +81,9 @@ export const invitation = {
     poster: "/media/poster.jpg",
     posterEnd: "/media/poster-end.jpg",
     bgMusic: "/media/background-song.mp3",
-    bgMusicVolume: 0.65,
-    // The supplied original dance clip begins on closed curtains.
-    // Set true only after replacing it with the matching seamless loop.
-    loopMatchesIntro: false,
+    bgMusicVolume: 0.75,
+    // Seamless silent ping-pong loop matched to the intro's final open-curtain dancing frame.
+    loopMatchesIntro: true,
   },
   cues: {
     leadIn: 6.8,
@@ -93,6 +92,9 @@ export const invitation = {
     bride: 8.7,
     invitation: 9.8,
     scroll: 10.9,
+    introMuteAt: 7.15,
+    bgMusicStart: 7.8,
+    bgMusicFadeMs: 800,
     handwritingDuration: 0.9,
     fadeDuration: 0.55,
     connectorDuration: 0.4,
