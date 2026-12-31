@@ -91,8 +91,6 @@ export default function OpeningReveal() {
     if (connector.el) connector.el.style.transform = reducedRef.current ? "none" : "scale(" + (0.82 + 0.18 * connector.progress) + ")";
     revealName("bride", cues.bride);
     show("invitation", cues.invitation);
-    show("date", cues.date);
-    show("venue", cues.venue);
     const scrollProgress = cueProgress(time, cues.scroll, cues.scrollCueDuration);
     if (cueRoot.current) cueRoot.current.style.opacity = String(scrollProgress);
     if (readingShade.current) readingShade.current.style.opacity = String(cueProgress(time, cues.leadIn - 0.35, 0.7));
@@ -340,8 +338,6 @@ export default function OpeningReveal() {
               <span className="script-name" data-cue="bride">{invitation.brideName}</span>
             </h1>
             <p className="invite-text" data-cue="invitation">{invitation.inviteText}</p>
-            <p className="date-text" data-cue="date">{invitation.date}</p>
-            <p className="venue-text" data-cue="venue">{invitation.venue}</p>
           </div>
           <button ref={cueRoot} className="scroll-cue" type="button" disabled={!unlocked} aria-hidden={!unlocked}
             onClick={() => document.getElementById("save-the-date")?.scrollIntoView({ behavior: reducedRef.current ? "auto" : "smooth" })}>
@@ -357,7 +353,6 @@ export default function OpeningReveal() {
         <div className="opening-gate" data-visible={gateVisible} aria-hidden={!gateVisible}>
           <div className="gate-top">
             <p>{invitation.gateTopTagline}</p>
-            <span className="monogram">{invitation.monogram}</span>
           </div>
           <div className="gate-bottom">
             <button type="button" className="reveal-button" disabled={!gateVisible} onClick={start}>{invitation.ctaLabel}</button>

@@ -6,18 +6,23 @@ import { cn } from "@/lib/utils";
 
 const FLAP_CHARS = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$()-+&=;:'\"%,./?°";
 
-const BOARD_ROWS = 6;
-const BOARD_COLS = 22;
+const DEFAULT_ROWS = 6;
+const DEFAULT_COLS = 22;
+const CELL_GAP_PX = 3;
 
 const BASE_COL_DELAY = 30;
 const BASE_ROW_DELAY = 20;
 const BASE_STEP_MS = 55;
 const BASE_FLIP_S = 0.35;
-const BASE_TOTAL_S =
-  ((BOARD_COLS - 1) * BASE_COL_DELAY +
-    (BOARD_ROWS - 1) * BASE_ROW_DELAY +
-    8 * BASE_STEP_MS) /
-  1000;
+
+function baseTotalSeconds(rows: number, cols: number): number {
+  return (
+    ((cols - 1) * BASE_COL_DELAY +
+      (rows - 1) * BASE_ROW_DELAY +
+      8 * BASE_STEP_MS) /
+    1000
+  );
+}
 
 type AccentColor = {
   top: string;
@@ -32,7 +37,7 @@ const ACCENT_COLORS: AccentColor[] = [
 ];
 
 const CELL_TEXT_STYLE: React.CSSProperties = {
-  fontSize: "clamp(10px, 2.1vw, 20px)",
+  fontSize: "var(--flap-font, clamp(10px, 2.1vw, 20px))",
   lineHeight: 1,
 };
 
@@ -131,17 +136,17 @@ const FlapCell = React.memo(function FlapCell({
 
   const textCx =
     "absolute inset-x-0 flex select-none items-center justify-center font-mono font-bold";
-  const topBg = accent?.top ?? "bg-[#2b080e]";
-  const bottomBg = accent?.bottom ?? "bg-[#22060b]";
-  const textColor = accent?.text ?? "text-[#f3e6d2]";
+  const topBg = accent?.top ?? "bg-[#5c111e]";
+  const bottomBg = accent?.bottom ?? "bg-[#420a14]";
+  const textColor = accent?.text ?? "text-[#f8ecd8]";
 
-  const flapTopBg = prevAccent?.top ?? "bg-[#360c13]";
-  const flapTextColor = prevAccent?.text ?? "text-[#f3e6d2]";
+  const flapTopBg = prevAccent?.top ?? "bg-[#6d1727]";
+  const flapTextColor = prevAccent?.text ?? "text-[#f8ecd8]";
 
   const bottomDelay = flipDuration * 0.5;
 
   return (
-    <div className="flex aspect-[3/6] min-w-0 flex-col overflow-hidden rounded-[2px] border border-[#e6c999]/15 md:rounded-[3px]">
+    <div className="flex aspect-[3/6] min-w-0 flex-col overflow-hidden rounded-[3px] border border-[#f0d6a8]/25 shadow-[inset_0_1px_0_rgba(255,232,196,0.14)]">
       {/* Flap content area */}
       <div className="relative flex-1 [perspective:1200px] [transform-style:preserve-3d]">
         <div className="pointer-events-none absolute inset-0 z-40 hidden flex-row items-center justify-center md:flex">
@@ -347,7 +352,11 @@ export interface TextFlippingBoardProps {
   rows?: string[];
   text?: string;
   className?: string;
-  /** Total animation duration in seconds. Defaults to ~1.2s. */
+  /** Number of flap rows on the board. Defaults to 6. */
+  boardRows?: number;
+  /** Number of flap columns on the board. Defaults to 22. */
+  boardCols?: number;
+  /** Total animation duration in seconds. Defaults to the natural cascade length. */
   duration?: number;
 }
 
@@ -355,46 +364,49 @@ export function TextFlippingBoard({
   rows,
   text,
   className,
-  duration = BASE_TOTAL_S,
+  boardRows = DEFAULT_ROWS,
+  boardCols = DEFAULT_COLS,
+  duration,
 }: TextFlippingBoardProps) {
   const reduced = Boolean(useReducedMotion());
-  const scale = duration / BASE_TOTAL_S;
+  const natural = baseTotalSeconds(boardRows, boardCols);
+  const scale = (duration ?? natural) / natural;
   const colDelay = BASE_COL_DELAY * scale;
   const rowDelay = BASE_ROW_DELAY * scale;
   const stepMs = BASE_STEP_MS * scale;
   const flipDur = Math.min(0.6, Math.max(0.15, BASE_FLIP_S * scale));
 
   const board = useMemo(() => {
-    const grid: ParsedCell[][] = Array.from({ length: BOARD_ROWS }, () =>
-      Array.from({ length: BOARD_COLS }, () => ({
+    const grid: ParsedCell[][] = Array.from({ length: boardRows }, () =>
+      Array.from({ length: boardCols }, () => ({
         type: "char" as const,
         value: " ",
       })),
     );
 
     if (text) {
-      const lines = wrapText(text, BOARD_COLS).slice(0, BOARD_ROWS);
-      const startRow = Math.max(0, Math.floor((BOARD_ROWS - lines.length) / 2));
+      const lines = wrapText(text, boardCols).slice(0, boardRows);
+      const startRow = Math.max(0, Math.floor((boardRows - lines.length) / 2));
       lines.forEach((line, i) => {
         const row = startRow + i;
-        if (row >= BOARD_ROWS) return;
+        if (row >= boardRows) return;
         const parsed = parseRow(line);
         const startCol = Math.max(
           0,
-          Math.floor((BOARD_COLS - parsed.length) / 2),
+          Math.floor((boardCols - parsed.length) / 2),
         );
         parsed.forEach((cell, c) => {
-          if (startCol + c < BOARD_COLS) {
+          if (startCol + c < boardCols) {
             grid[row][startCol + c] = cell;
           }
         });
       });
     } else if (rows) {
       rows.forEach((row, r) => {
-        if (r >= BOARD_ROWS) return;
+        if (r >= boardRows) return;
         const parsed = parseRow(row);
         parsed.forEach((cell, c) => {
-          if (c < BOARD_COLS) {
+          if (c < boardCols) {
             grid[r][c] = cell;
           }
         });
@@ -402,20 +414,21 @@ export function TextFlippingBoard({
     }
 
     return grid;
-  }, [rows, text]);
+  }, [rows, text, boardRows, boardCols]);
+
+  const gridStyle = {
+    gridTemplateColumns: `repeat(${boardCols}, 1fr)`,
+    "--flap-font": `calc((100cqw - ${(boardCols - 1) * CELL_GAP_PX}px) / ${boardCols} * 1.24)`,
+  } as React.CSSProperties;
 
   return (
     <div
       className={cn(
-        "relative mx-auto w-full max-w-[600px] rounded-2xl border border-[#e6c999]/25 bg-[linear-gradient(180deg,#26070c_0%,#140307_100%)] p-2 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.85),0_0_80px_-30px_rgba(230,201,153,0.35)] md:p-4",
+        "relative mx-auto w-full max-w-[600px] rounded-2xl border border-[#e6c999]/35 bg-[linear-gradient(180deg,#120306_0%,#060102_100%)] p-2 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.85),0_0_80px_-30px_rgba(230,201,153,0.35)] [container-type:inline-size] md:p-4",
         className,
       )}
     >
-      <div
-        aria-hidden="true"
-        className="grid gap-[2px] md:gap-[3px]"
-        style={{ gridTemplateColumns: `repeat(${BOARD_COLS}, 1fr)` }}
-      >
+      <div aria-hidden="true" className="grid gap-[2px]" style={gridStyle}>
         {board.map((row, r) =>
           row.map((cell, c) =>
             cell.type === "color" ? (
