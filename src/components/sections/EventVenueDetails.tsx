@@ -113,10 +113,6 @@ export function EventVenueDetails() {
     <div className="mx-auto max-w-4xl rounded-2xl border border-border bg-card/90 p-4 shadow-2xl sm:p-8 md:p-12">
       {/* Header */}
       <header className="mb-6 text-center sm:mb-8">
-        <div
-          aria-hidden="true"
-          className="mx-auto mb-4 h-px w-28 bg-gradient-to-r from-transparent via-primary/50 to-transparent sm:mb-5"
-        />
         <p className="mb-1.5 text-xs font-medium uppercase tracking-[0.34em] text-primary/80 sm:mb-2">
           {sectionEyebrow}
         </p>
@@ -126,14 +122,6 @@ export function EventVenueDetails() {
         >
           {heading}
         </h2>
-        <div
-          aria-hidden="true"
-          className="mt-3 flex items-center justify-center gap-2.5"
-        >
-          <span className="h-px w-12 bg-gradient-to-r from-transparent to-primary/70" />
-          <span className="h-1.5 w-1.5 rotate-45 bg-primary" />
-          <span className="h-px w-12 bg-gradient-to-l from-transparent to-primary/70" />
-        </div>
       </header>
 
       {/* Theme Banner */}

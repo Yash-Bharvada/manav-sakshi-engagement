@@ -66,24 +66,12 @@ export default function RsvpSection() {
       <div className="mx-auto max-w-2xl">
         {/* Header */}
         <header className="mb-8 text-center">
-          <div
-            aria-hidden="true"
-            className="mx-auto mb-5 h-px w-28 bg-gradient-to-r from-transparent via-primary/50 to-transparent"
-          />
           <p className="text-xs font-medium uppercase tracking-[0.34em] text-primary/80">
             {rsvp.eyebrow}
           </p>
           <h2 id="rsvp-heading" className="rsvp-title">
             {rsvp.title}
           </h2>
-          <div
-            aria-hidden="true"
-            className="mt-2 flex items-center justify-center gap-2.5"
-          >
-            <span className="h-px w-12 bg-gradient-to-r from-transparent to-primary/70" />
-            <span className="h-1.5 w-1.5 rotate-45 bg-primary" />
-            <span className="h-px w-12 bg-gradient-to-l from-transparent to-primary/70" />
-          </div>
           <p className="mx-auto mt-4 max-w-md text-base italic leading-relaxed text-muted-foreground sm:text-lg">
             {rsvp.subtitle}
           </p>
@@ -123,7 +111,7 @@ export default function RsvpSection() {
               onSubmit={onSubmit}
               className="space-y-5"
             >
-              {/* Name & Email */}
+              {/* Name & Phone */}
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                   <label htmlFor="rsvp-full-name" className={labelClassName}>
@@ -141,24 +129,6 @@ export default function RsvpSection() {
                 </div>
 
                 <div>
-                  <label htmlFor="rsvp-email" className={labelClassName}>
-                    Email Address{" "}
-                    <span className="font-normal text-muted-foreground">(Optional)</span>
-                  </label>
-                  <input
-                    id="rsvp-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    className={inputClassName}
-                  />
-                </div>
-              </div>
-
-              {/* Phone & Guest Count */}
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div>
                   <label htmlFor="rsvp-phone" className={labelClassName}>
                     Phone
                   </label>
@@ -172,27 +142,28 @@ export default function RsvpSection() {
                     className={inputClassName}
                   />
                 </div>
-
-                {isAttending ? (
-                  <div>
-                    <label htmlFor="rsvp-guests" className={labelClassName}>
-                      Number of Guests
-                    </label>
-                    <select
-                      id="rsvp-guests"
-                      name="guests"
-                      defaultValue="2"
-                      className={inputClassName}
-                    >
-                      {GUEST_COUNTS.map((count) => (
-                        <option key={count} value={count} className="bg-background text-foreground">
-                          {count} {count === "1" ? "Guest" : "Guests"}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ) : null}
               </div>
+
+              {/* Guest Count */}
+              {isAttending ? (
+                <div>
+                  <label htmlFor="rsvp-guests" className={labelClassName}>
+                    Number of Guests
+                  </label>
+                  <select
+                    id="rsvp-guests"
+                    name="guests"
+                    defaultValue="2"
+                    className={inputClassName}
+                  >
+                    {GUEST_COUNTS.map((count) => (
+                      <option key={count} value={count} className="bg-background text-foreground">
+                        {count} {count === "1" ? "Guest" : "Guests"}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : null}
 
               {/* Attendance radio cards */}
               <fieldset>

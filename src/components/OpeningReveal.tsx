@@ -511,7 +511,6 @@ export default function OpeningReveal() {
           <div className="gate-bottom">
             <button type="button" className="reveal-button" disabled={!gateVisible} onClick={start}>{invitation.ctaLabel}</button>
             <p>{invitation.ctaSubtitle}</p>
-            <span className="gate-rule" aria-hidden="true" />
           </div>
         </div>
 

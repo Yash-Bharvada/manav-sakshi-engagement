@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { TextFlippingBoard } from "@/components/ui/text-flipping-board";
 import "./save-the-date.css";
@@ -12,20 +12,6 @@ const ENGAGEMENT: IstDate = { year: 2027, month: 2, day: 7 };
 const MS_PER_DAY = 86_400_000;
 const BOARD_COLS = 22;
 
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 function toDayIndex({ year, month, day }: IstDate): number {
@@ -36,8 +22,56 @@ function weekdayOf(date: IstDate): string {
   return DAY_NAMES[new Date(Date.UTC(date.year, date.month - 1, date.day)).getUTCDay()];
 }
 
-function formatLongDate(date: IstDate): string {
-  return `${weekdayOf(date)}, ${date.day} ${MONTHS[date.month - 1]} ${date.year}`;
+const ONES = [
+  "",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+  "Eight",
+  "Nine",
+  "Ten",
+  "Eleven",
+  "Twelve",
+  "Thirteen",
+  "Fourteen",
+  "Fifteen",
+  "Sixteen",
+  "Seventeen",
+  "Eighteen",
+  "Nineteen",
+];
+const TENS = [
+  "",
+  "",
+  "Twenty",
+  "Thirty",
+  "Forty",
+  "Fifty",
+  "Sixty",
+  "Seventy",
+  "Eighty",
+  "Ninety",
+];
+
+function numberToWords(value: number): string {
+  const n = Math.floor(Math.abs(value));
+  if (n === 0) return "Zero";
+  if (n < 20) return ONES[n];
+  if (n < 100) {
+    const ten = Math.floor(n / 10);
+    const rem = n % 10;
+    return rem ? `${TENS[ten]}-${ONES[rem]}` : TENS[ten];
+  }
+  if (n < 1000) {
+    const hundred = Math.floor(n / 100);
+    const rem = n % 100;
+    return rem ? `${ONES[hundred]} Hundred ${numberToWords(rem)}` : `${ONES[hundred]} Hundred`;
+  }
+  return String(n);
 }
 
 const IST_FORMATTER = new Intl.DateTimeFormat("en-GB", {
@@ -79,8 +113,6 @@ export function SaveTheDateSection({ className }: { className?: string }) {
   const [entered, setEntered] = useState(false);
   const [flipRun, setFlipRun] = useState(0);
   const [daysLeft, setDaysLeft] = useState<number | null>(null);
-
-  const longDate = useMemo(() => formatLongDate(ENGAGEMENT), []);
 
   // Trigger the split-flap flip only when the board scrolls into view after the opening stage unlocks.
   useEffect(() => {
@@ -171,11 +203,6 @@ export function SaveTheDateSection({ className }: { className?: string }) {
           <h2 id="std-heading" className="std-title">
             Save the Date
           </h2>
-          <span className="std-flourish" aria-hidden="true">
-            <span className="std-flourish__line" />
-            <span className="std-flourish__gem" />
-            <span className="std-flourish__line" />
-          </span>
         </header>
 
         <div
@@ -193,33 +220,27 @@ export function SaveTheDateSection({ className }: { className?: string }) {
         </div>
 
         <div className="std-countdown">
-          <span className="std-countdown__ornament" aria-hidden="true">
-            <span className="std-countdown__rule" />
-            <span className="std-countdown__link" />
-            <span className="std-countdown__rule" />
-          </span>
-
           {daysLeft === null ? (
             <p className="std-countdown__line" aria-hidden="true">
-              <span className="std-countdown__num">—</span>
+              <span className="std-countdown__word">—</span>
               <span className="std-countdown__label">Days Until Our Engagement</span>
             </p>
           ) : daysLeft > 0 ? (
             <p className="std-countdown__line" role="status" aria-live="polite">
-              <span className="std-countdown__num-wrap">
+              <span className="std-countdown__word-wrap">
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.span
                     key={daysLeft}
-                    className="std-countdown__num"
+                    className="std-countdown__word"
                     initial={{ opacity: 0, y: reduced ? 0 : 14, filter: reduced ? "none" : "blur(4px)" }}
                     animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                     exit={{ opacity: 0, y: reduced ? 0 : -14, filter: reduced ? "none" : "blur(4px)" }}
                     transition={{ duration: reduced ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    {daysLeft}
+                    {numberToWords(daysLeft)}
                   </motion.span>
                 </AnimatePresence>
-              </span>{" "}
+              </span>
               <span className="std-countdown__label">
                 {daysLeft === 1 ? "Day" : "Days"} Until Our Engagement
               </span>
@@ -233,8 +254,6 @@ export function SaveTheDateSection({ className }: { className?: string }) {
               Our forever has begun
             </p>
           )}
-
-          <p className="std-countdown__date">{longDate}</p>
         </div>
       </div>
     </section>

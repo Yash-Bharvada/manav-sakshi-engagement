@@ -60,32 +60,6 @@
   filter: drop-shadow(0 8px 22px rgba(230, 201, 153, 0.2));
 }
 
-.ceremony-flourish {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 2px;
-}
-
-.ceremony-flourish__line {
-  width: 54px;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(230, 201, 153, 0), rgba(230, 201, 153, 0.75));
-}
-
-.ceremony-flourish__line:last-child {
-  transform: scaleX(-1);
-}
-
-.ceremony-flourish__gem {
-  width: 5px;
-  height: 5px;
-  transform: rotate(45deg);
-  background: var(--cer-gold);
-  box-shadow: 0 0 10px rgba(230, 201, 153, 0.7);
-}
-
 /* ---------- Tidy timeline event card ---------- */
 
 .ceremony-card {
@@ -169,10 +143,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ceremony-title,
-  .ceremony-flourish__gem {
+  .ceremony-title {
     filter: none;
-    box-shadow: none;
   }
 
   .ceremony-card {

@@ -180,19 +180,10 @@ export const Timeline = ({
         className="mx-auto max-w-3xl px-2 pb-6 pt-1 text-center md:px-6 md:pb-10"
       >
         <div>
-          <div
-            aria-hidden="true"
-            className="mx-auto mb-5 h-px w-32 bg-gradient-to-r from-transparent via-[#e6c999]/40 to-transparent"
-          />
           {eyebrow ? <p className="ceremony-eyebrow">{eyebrow}</p> : null}
           <h2 id={headingId} className="ceremony-title">
             {heading}
           </h2>
-          <span className="ceremony-flourish" aria-hidden="true">
-            <span className="ceremony-flourish__line" />
-            <span className="ceremony-flourish__gem" />
-            <span className="ceremony-flourish__line" />
-          </span>
           {subheading ? (
             <p className="mx-auto mt-4 max-w-md text-base italic leading-relaxed text-[#f7efe6]/78 md:text-lg">
               {subheading}

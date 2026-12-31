@@ -87,31 +87,6 @@
   filter: drop-shadow(0 8px 22px rgba(230, 201, 153, 0.2));
 }
 
-.std-flourish {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 2px;
-}
-
-.std-flourish__line {
-  width: 54px;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(230, 201, 153, 0), rgba(230, 201, 153, 0.75));
-}
-
-.std-flourish__line:last-child {
-  transform: scaleX(-1);
-}
-
-.std-flourish__gem {
-  width: 5px;
-  height: 5px;
-  transform: rotate(45deg);
-  background: var(--std-gold);
-  box-shadow: 0 0 10px rgba(230, 201, 153, 0.7);
-}
-
 /* ---------- Board frame ---------- */
 
 .std-board {
@@ -157,73 +132,35 @@
   text-align: center;
 }
 
-.std-countdown__ornament {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 12px;
-}
-
-.std-countdown__rule {
-  width: 46px;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(230, 201, 153, 0), rgba(230, 201, 153, 0.6));
-}
-
-.std-countdown__rule:last-child {
-  transform: scaleX(-1);
-}
-
-.std-countdown__link {
-  position: relative;
-  width: 18px;
-  height: 12px;
-}
-
-.std-countdown__link::before,
-.std-countdown__link::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  width: 12px;
-  height: 12px;
-  border: 1.2px solid rgba(230, 201, 153, 0.85);
-  border-radius: 50%;
-}
-
-.std-countdown__link::before {
-  left: 0;
-}
-
-.std-countdown__link::after {
-  right: 0;
-}
-
 .std-countdown__line {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: 0 9px;
+  gap: 6px;
   margin: 0;
 }
 
-.std-countdown__num-wrap {
+.std-countdown__word-wrap {
   position: relative;
   display: inline-block;
-  min-width: 1.15em;
+  min-width: 2em;
   text-align: center;
 }
 
-.std-countdown__num {
+.std-countdown__word {
   display: inline-block;
-  font-family: var(--std-serif);
-  font-size: 38px;
-  font-weight: 600;
-  line-height: 1;
-  font-variant-numeric: lining-nums tabular-nums;
+  padding: 0 0.14em 0.08em;
+  font-family: var(--std-script);
+  font-size: clamp(42px, 11vw, 56px);
+  font-weight: 400;
+  line-height: 1.05;
   color: var(--std-gold);
-  text-shadow: 0 0 24px rgba(230, 201, 153, 0.35);
+  background: linear-gradient(180deg, #fff7ea 0%, #f4e2c2 34%, #e6c999 66%, #b78a52 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 20px rgba(230, 201, 153, 0.28));
 }
 
 .std-countdown__label {
@@ -245,17 +182,6 @@
   text-shadow: 0 0 26px rgba(230, 201, 153, 0.32);
 }
 
-.std-countdown__date {
-  margin: 10px 0 0;
-  font-family: var(--std-serif);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.3em;
-  text-indent: 0.3em;
-  text-transform: uppercase;
-  color: rgba(230, 201, 153, 0.62);
-}
-
 /* ---------- Small screens ---------- */
 
 @media (max-width: 345px) {
@@ -275,8 +201,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .std-title,
-  .std-flourish__gem {
+  .std-countdown__word {
     filter: none;
-    box-shadow: none;
   }
 }

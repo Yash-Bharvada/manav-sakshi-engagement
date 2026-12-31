@@ -21,7 +21,7 @@ export const invitation = {
     rsvp: "RSVP",
   },
   ceremony: {
-    eyebrow: "Sunday · 07 February 2027",
+    eyebrow: "",
     title: "Ceremony",
     subtitle: "Follow the celebration as each chapter unfolds.",
     events: [
