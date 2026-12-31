@@ -44,12 +44,14 @@ const FlapCell = React.memo(function FlapCell({
   stepMs,
   flipDuration,
   reduced,
+  fontSize,
 }: {
   target: string;
   delay: number;
   stepMs: number;
   flipDuration: number;
   reduced: boolean;
+  fontSize?: string;
 }) {
   const [current, setCurrent] = useState(" ");
   const [prev, setPrev] = useState(" ");
@@ -128,6 +130,7 @@ const FlapCell = React.memo(function FlapCell({
 
   const show = current === " " ? "\u00A0" : current;
   const showPrev = prev === " " ? "\u00A0" : prev;
+  const textStyle = fontSize ? { ...CELL_TEXT_STYLE, fontSize } : CELL_TEXT_STYLE;
 
   const textCx =
     "absolute inset-x-0 flex select-none items-center justify-center font-mono font-bold";
@@ -157,7 +160,7 @@ const FlapCell = React.memo(function FlapCell({
             topBg,
           )}
         >
-          <div className={cn(textCx, textColor, "top-0 h-[200%]")} style={CELL_TEXT_STYLE}>
+          <div className={cn(textCx, textColor, "top-0 h-[200%]")} style={textStyle}>
             {show}
           </div>
         </div>
@@ -169,7 +172,7 @@ const FlapCell = React.memo(function FlapCell({
             bottomBg,
           )}
         >
-          <div className={cn(textCx, textColor, "bottom-0 h-[200%]")} style={CELL_TEXT_STYLE}>
+          <div className={cn(textCx, textColor, "bottom-0 h-[200%]")} style={textStyle}>
             {show}
           </div>
           {flipId > 0 && (
@@ -198,7 +201,7 @@ const FlapCell = React.memo(function FlapCell({
               ease: [0.55, 0.055, 0.675, 0.19],
             }}
           >
-            <div className={cn(textCx, flapTextColor, "top-0 h-[200%]")} style={CELL_TEXT_STYLE}>
+            <div className={cn(textCx, flapTextColor, "top-0 h-[200%]")} style={textStyle}>
               {showPrev}
             </div>
             <motion.div
@@ -226,7 +229,7 @@ const FlapCell = React.memo(function FlapCell({
               ease: [0.33, 1.55, 0.64, 1],
             }}
           >
-            <div className={cn(textCx, textColor, "bottom-0 h-[200%]")} style={CELL_TEXT_STYLE}>
+            <div className={cn(textCx, textColor, "bottom-0 h-[200%]")} style={textStyle}>
               {show}
             </div>
             <motion.div
@@ -347,6 +350,8 @@ export interface TextFlippingBoardProps {
   rows?: string[];
   text?: string;
   className?: string;
+  /** Optional font-size override per row index, e.g. `{ 1: "clamp(11px, 2.4vw, 22px)" }`. */
+  rowFontSizes?: Record<number, string>;
   /** Total animation duration in seconds. Defaults to ~1.2s. */
   duration?: number;
 }
@@ -355,6 +360,7 @@ export function TextFlippingBoard({
   rows,
   text,
   className,
+  rowFontSizes,
   duration = BASE_TOTAL_S,
 }: TextFlippingBoardProps) {
   const reduced = Boolean(useReducedMotion());
@@ -430,6 +436,7 @@ export function TextFlippingBoard({
                 stepMs={stepMs}
                 flipDuration={flipDur}
                 reduced={reduced}
+                fontSize={rowFontSizes?.[r]}
               />
             ),
           ),

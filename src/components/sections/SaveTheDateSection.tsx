@@ -60,11 +60,16 @@ function centerOnBoard(text: string): string {
 }
 
 const BOARD_ROWS = [
-  centerOnBoard("MANAV & SAKSHI"),
   "",
   centerOnBoard("07 . 02 . 2027"),
   centerOnBoard(weekdayOf(ENGAGEMENT).toUpperCase()),
+  "",
 ];
+
+const DATE_ROW_INDEX = 1;
+const BOARD_ROW_FONT_SIZES = {
+  [DATE_ROW_INDEX]: "clamp(11px, 2.35vw, 22px)",
+};
 
 export function SaveTheDateSection({ className }: { className?: string }) {
   const reduced = Boolean(useReducedMotion());
@@ -135,11 +140,12 @@ export function SaveTheDateSection({ className }: { className?: string }) {
         <div
           className="std-board"
           role="img"
-          aria-label={`Split-flap board reading Manav and Sakshi, 07 02 2027, ${weekdayOf(ENGAGEMENT)}`}
+          aria-label={`Split-flap board reading 07 02 2027, ${weekdayOf(ENGAGEMENT)}`}
         >
           <TextFlippingBoard
             key={entered ? "board-entered" : "board-idle"}
             rows={BOARD_ROWS}
+            rowFontSizes={BOARD_ROW_FONT_SIZES}
             className="std-board__flaps border-0 shadow-none"
           />
         </div>
