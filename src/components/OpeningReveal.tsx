@@ -39,8 +39,12 @@ export default function OpeningReveal() {
   const unlockedRef = useRef(false);
   const reducedRef = useRef(false);
   const [muted, setMuted] = useState(false);
+  const mutedRef = useRef(false);
   const intro = useRef<HTMLVideoElement>(null);
   const loop = useRef<HTMLVideoElement>(null);
+  const bgMusic = useRef<HTMLAudioElement>(null);
+  const bgmActiveRef = useRef(false);
+  const bgmFadeFrame = useRef(0);
   const hero = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const mediaLayer = useRef<HTMLDivElement>(null);
@@ -102,6 +106,38 @@ export default function OpeningReveal() {
     watchdog.current = undefined;
   }, []);
 
+  const startBgMusic = useCallback(() => {
+    const audio = bgMusic.current;
+    if (!audio || bgmActiveRef.current) return;
+    bgmActiveRef.current = true;
+    cancelAnimationFrame(bgmFadeFrame.current);
+    audio.currentTime = 0;
+    audio.muted = mutedRef.current;
+    audio.volume = 0;
+    const playPromise = audio.play();
+    const fadeIn = () => {
+      const target = media.bgMusicVolume;
+      const startTime = performance.now();
+      const durationMs = 1500;
+      const step = (now: number) => {
+        if (!bgmActiveRef.current || !bgMusic.current) return;
+        const progress = Math.min(1, (now - startTime) / durationMs);
+        bgMusic.current.volume = target * progress;
+        if (progress < 1) {
+          bgmFadeFrame.current = requestAnimationFrame(step);
+        }
+      };
+      bgmFadeFrame.current = requestAnimationFrame(step);
+    };
+    if (playPromise) {
+      void playPromise.then(fadeIn).catch(() => {
+        // Keep bgmActiveRef true so the sound toggle button can start playback on tap if blocked.
+      });
+    } else {
+      fadeIn();
+    }
+  }, []);
+
   const fallback = useCallback(() => {
     clearWatchdog();
     paintCleanup.current?.();
@@ -112,7 +148,8 @@ export default function OpeningReveal() {
     draw(Infinity);
     unlock();
     changePhase("fallback");
-  }, [changePhase, clearWatchdog, draw, unlock]);
+    startBgMusic();
+  }, [changePhase, clearWatchdog, draw, startBgMusic, unlock]);
 
   const armWatchdog = useCallback(() => {
     clearWatchdog();
@@ -153,6 +190,7 @@ export default function OpeningReveal() {
       clearWatchdog();
       paintCleanup.current?.();
       cancelAnimationFrame(frame.current);
+      cancelAnimationFrame(bgmFadeFrame.current);
     };
   }, [changePhase, clearWatchdog]);
 
@@ -206,7 +244,25 @@ export default function OpeningReveal() {
     // Deliberately synchronous: do not move play() into an effect or await before it.
     video.muted = false;
     video.volume = 1;
+    mutedRef.current = false;
     setMuted(false);
+    // Prime the background audio element during the user gesture so mobile Safari allows playback after the intro ends.
+    const bgm = bgMusic.current;
+    if (bgm) {
+      bgm.muted = true;
+      bgm.volume = 0;
+      const prime = bgm.play();
+      if (prime) {
+        void prime
+          .then(() => {
+            if (!bgmActiveRef.current && bgMusic.current) {
+              bgMusic.current.pause();
+              bgMusic.current.currentTime = 0;
+            }
+          })
+          .catch(() => {});
+      }
+    }
     changePhase("waiting");
     armWatchdog();
     try {
@@ -247,6 +303,7 @@ export default function OpeningReveal() {
     cancelAnimationFrame(frame.current);
     draw(Infinity);
     unlock();
+    startBgMusic();
     const next = loop.current;
     if (!media.loopMatchesIntro || !next) {
       // The original intro stays visible on its last frame. Never flash a mismatched curtain.
@@ -279,15 +336,30 @@ export default function OpeningReveal() {
   }
 
   function toggleSound() {
-    if (!intro.current) return;
-    intro.current.muted = !intro.current.muted;
-    setMuted(intro.current.muted);
+    const nextMuted = !mutedRef.current;
+    mutedRef.current = nextMuted;
+    setMuted(nextMuted);
+    if (intro.current) {
+      intro.current.muted = nextMuted;
+    }
+    if (bgMusic.current) {
+      bgMusic.current.muted = nextMuted;
+      if (!nextMuted && bgmActiveRef.current) {
+        if (bgMusic.current.volume < media.bgMusicVolume) {
+          bgMusic.current.volume = media.bgMusicVolume;
+        }
+        if (bgMusic.current.paused) {
+          void bgMusic.current.play().catch(() => {});
+        }
+      }
+    }
   }
 
   const showIntro = phase === "intro" || phase === "handoff" || phase === "complete" || phase === "loop";
   const gateVisible = phase === "gate";
   const waiting = phase === "waiting";
-  const showMute = waiting || phase === "intro";
+  const bgmPhase = phase === "handoff" || phase === "loop" || phase === "complete" || phase === "fallback";
+  const showMute = waiting || phase === "intro" || bgmPhase;
 
   return (
     <section ref={hero} className="opening-hero" aria-label={invitation.pageTitle} data-phase={phase} data-locked={!unlocked}>
@@ -368,8 +440,21 @@ export default function OpeningReveal() {
           </div>
         )}
         {waiting && <div className="playback-spinner" role="status" aria-label={invitation.startingLabel}><span className="spinner" aria-hidden="true" /></div>}
+        <audio
+          ref={bgMusic}
+          src={media.bgMusic}
+          loop
+          preload="auto"
+          aria-hidden="true"
+        />
         {showMute && (
-          <button className="sound-button" type="button" onClick={toggleSound} aria-label={muted ? invitation.soundOffLabel : invitation.soundOnLabel} aria-pressed={muted}>
+          <button
+            className={`sound-button${bgmPhase ? " sound-button--floating" : ""}`}
+            type="button"
+            onClick={toggleSound}
+            aria-label={muted ? invitation.soundOffLabel : invitation.soundOnLabel}
+            aria-pressed={muted}
+          >
             <SoundIcon muted={muted} />
           </button>
         )}

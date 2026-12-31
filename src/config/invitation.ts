@@ -80,6 +80,8 @@ export const invitation = {
     loop: "/media/dance-loop.mp4",
     poster: "/media/poster.jpg",
     posterEnd: "/media/poster-end.jpg",
+    bgMusic: "/media/background-song.mp3",
+    bgMusicVolume: 0.65,
     // The supplied original dance clip begins on closed curtains.
     // Set true only after replacing it with the matching seamless loop.
     loopMatchesIntro: false,
