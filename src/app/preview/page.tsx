@@ -3,7 +3,7 @@ import SaveTheDateSection from "@/components/sections/SaveTheDateSection";
 
 export const metadata: Metadata = {
   title: "Save the Date | Component Preview",
-  description: "Standalone preview of the animated engagement calendar section.",
+  description: "Standalone preview of the animated split-flap Save the Date section.",
 };
 
 export default function SaveTheDatePreviewPage() {

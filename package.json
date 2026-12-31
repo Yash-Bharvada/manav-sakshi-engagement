@@ -11,11 +11,14 @@
     "verify:browser": "node scripts/verify-browser.cjs"
   },
   "dependencies": {
+    "clsx": "^2.1.1",
     "framer-motion": "15.0.4",
     "gsap": "3.15.1",
+    "motion": "^15.0.4",
     "next": "15.5.31",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
