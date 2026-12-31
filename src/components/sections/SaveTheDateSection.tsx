@@ -59,6 +59,8 @@ function centerOnBoard(text: string): string {
   return " ".repeat(start) + text;
 }
 
+const IDLE_ROWS = ["", "", "", ""];
+
 const BOARD_ROWS = [
   "",
   centerOnBoard("07 . 02 . 2027"),
@@ -73,33 +75,73 @@ const BOARD_ROW_FONT_SIZES = {
 
 export function SaveTheDateSection({ className }: { className?: string }) {
   const reduced = Boolean(useReducedMotion());
-  const sectionRef = useRef<HTMLElement>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
+  const [flipRun, setFlipRun] = useState(0);
   const [daysLeft, setDaysLeft] = useState<number | null>(null);
 
   const longDate = useMemo(() => formatLongDate(ENGAGEMENT), []);
 
-  // Replay the flip sequence when the board scrolls into view, not while it sits above the fold.
+  // Trigger the split-flap flip only when the board scrolls into view after the opening stage unlocks.
   useEffect(() => {
-    const element = sectionRef.current;
+    const element = boardRef.current;
     if (!element) return;
+
+    const isHeroLocked = () =>
+      Boolean(document.querySelector('.opening-hero[data-locked="true"]'));
+
     if (typeof IntersectionObserver === "undefined") {
       setEntered(true);
+      setFlipRun((n) => n + 1);
       return;
     }
+
+    let inView = false;
+    let hasEntered = false;
+
+    const tryEnter = () => {
+      if (inView && !hasEntered && !isHeroLocked()) {
+        hasEntered = true;
+        setEntered(true);
+        setFlipRun((n) => n + 1);
+      }
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
+          inView = entry.isIntersecting;
           if (entry.isIntersecting) {
-            setEntered(true);
-            observer.disconnect();
+            tryEnter();
+          } else if (hasEntered && entry.boundingClientRect.top >= window.innerHeight) {
+            // Reset only when scrolled back up above Save the Date so scrolling past the couple replays it.
+            hasEntered = false;
+            setEntered(false);
           }
         }
       },
-      { threshold: 0.25 },
+      { threshold: 0.3 },
     );
+
     observer.observe(element);
-    return () => observer.disconnect();
+
+    const hero = document.querySelector(".opening-hero");
+    const mutationObserver = hero
+      ? new MutationObserver(() => {
+          tryEnter();
+        })
+      : null;
+    if (hero && mutationObserver) {
+      mutationObserver.observe(hero, {
+        attributes: true,
+        attributeFilter: ["data-locked"],
+      });
+    }
+
+    return () => {
+      observer.disconnect();
+      mutationObserver?.disconnect();
+    };
   }, []);
 
   // The Indian calendar day can differ from the visitor's own date, so resolve it on the client.
@@ -120,7 +162,6 @@ export function SaveTheDateSection({ className }: { className?: string }) {
   return (
     <section
       id="save-the-date"
-      ref={sectionRef}
       className={`std-section${className ? ` ${className}` : ""}`}
       aria-labelledby="std-heading"
     >
@@ -138,13 +179,14 @@ export function SaveTheDateSection({ className }: { className?: string }) {
         </header>
 
         <div
+          ref={boardRef}
           className="std-board"
           role="img"
           aria-label={`Split-flap board reading 07 02 2027, ${weekdayOf(ENGAGEMENT)}`}
         >
           <TextFlippingBoard
-            key={entered ? "board-entered" : "board-idle"}
-            rows={BOARD_ROWS}
+            key={entered ? `board-entered-${flipRun}` : "board-idle"}
+            rows={entered ? BOARD_ROWS : IDLE_ROWS}
             rowFontSizes={BOARD_ROW_FONT_SIZES}
             className="std-board__flaps border-0 shadow-none"
           />

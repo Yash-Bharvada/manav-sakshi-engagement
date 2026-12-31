@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function SaveTheDatePreviewPage() {
   return (
     <main>
-      <SaveTheDateSection />
+      <SaveTheDateSection className="std-section--standalone" />
     </main>
   );
 }

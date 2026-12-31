@@ -1,6 +1,10 @@
-import { invitation } from "@/config/invitation";
-import PlaceholderSection from "./PlaceholderSection";
+import TimelineDemo from "@/components/timeline-demo";
+import "./ceremony.css";
 
 export default function CeremonySection() {
-  return <PlaceholderSection id="ceremony" title={invitation.sectionTitles.ceremony} />;
+  return (
+    <section id="ceremony" className="ceremony-section" aria-labelledby="ceremony-heading">
+      <TimelineDemo />
+    </section>
+  );
 }

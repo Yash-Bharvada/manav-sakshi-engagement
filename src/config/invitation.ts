@@ -20,6 +20,45 @@ export const invitation = {
     venue: "Venue",
     rsvp: "RSVP",
   },
+  ceremony: {
+    eyebrow: "Sunday · 07 February 2027",
+    title: "Ceremony",
+    subtitle: "Follow the celebration as each chapter unfolds.",
+    events: [
+      {
+        id: "arrival",
+        time: "10:30 AM",
+        label: "Arrival",
+        title: "Guest Arrival",
+        description:
+          "Warm welcomes, floral greetings, and refreshments as everyone gathers.",
+      },
+      {
+        id: "entry",
+        time: "11:30 AM",
+        label: "Engagement",
+        title: "Bride & Groom Entry",
+        description:
+          "Manav and Sakshi arrive together for blessings and the ring exchange.",
+      },
+      {
+        id: "performances",
+        time: "12:30 PM",
+        label: "Performances",
+        title: "Performances & Sangeet",
+        description:
+          "Music, joyful dances, and heartfelt moments with family and friends.",
+      },
+      {
+        id: "lunch",
+        time: "1:45 PM",
+        label: "Lunch",
+        title: "Celebration Lunch",
+        description:
+          "A festive afternoon feast and traditional sweets shared together.",
+      },
+    ],
+  },
   media: {
     intro: "/media/intro-web.mp4",
     loop: "/media/dance-loop.mp4",

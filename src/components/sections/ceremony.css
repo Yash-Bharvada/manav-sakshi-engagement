@@ -1,0 +1,181 @@
+/* Ceremony section — ruby & champagne scroll-reveal timeline */
+
+.ceremony-section {
+  --cer-ruby: #1b0408;
+  --cer-burgundy: #2d070d;
+  --cer-gold: #e6c999;
+  --cer-ivory: #f7efe6;
+  --cer-serif: var(--serif, "Cormorant Garamond", Georgia, "Times New Roman", serif);
+  --cer-script: var(--script, "Allura", "Segoe Script", "Brush Script MT", cursive);
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  padding: clamp(24px, 4vh, 44px) 16px clamp(52px, 8vh, 84px);
+  overflow-x: clip;
+  color: var(--cer-ivory);
+  font-family: var(--cer-serif);
+  background:
+    radial-gradient(120% 50% at 50% 18%, rgba(108, 24, 42, 0.45) 0%, rgba(108, 24, 42, 0) 64%),
+    radial-gradient(120% 60% at 50% 88%, rgba(45, 7, 13, 0.85) 0%, rgba(45, 7, 13, 0) 70%),
+    linear-gradient(180deg, #1b0408 0%, #16030a 50%, #1b0408 100%);
+}
+
+.ceremony-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Header (mirrors Save the Date typography) ---------- */
+
+.ceremony-eyebrow {
+  margin: 0;
+  font-family: var(--cer-serif);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  text-transform: uppercase;
+  color: rgba(230, 201, 153, 0.82);
+}
+
+.ceremony-title {
+  margin: 4px 0 0;
+  padding: 0 0.12em 0.14em;
+  font-family: var(--cer-script);
+  font-size: clamp(58px, 17.4vw, 76px);
+  font-weight: 400;
+  line-height: 0.95;
+  text-wrap: balance;
+  color: var(--cer-gold);
+  background: linear-gradient(180deg, #fff7ea 0%, #f4e2c2 32%, #e6c999 60%, #b78a52 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 8px 22px rgba(230, 201, 153, 0.2));
+}
+
+.ceremony-flourish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.ceremony-flourish__line {
+  width: 54px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(230, 201, 153, 0), rgba(230, 201, 153, 0.75));
+}
+
+.ceremony-flourish__line:last-child {
+  transform: scaleX(-1);
+}
+
+.ceremony-flourish__gem {
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--cer-gold);
+  box-shadow: 0 0 10px rgba(230, 201, 153, 0.7);
+}
+
+/* ---------- Tidy timeline event card ---------- */
+
+.ceremony-card {
+  position: relative;
+  width: 100%;
+  padding: 1px;
+  border-radius: 16px;
+  background: linear-gradient(
+    145deg,
+    rgba(244, 226, 194, 0.48) 0%,
+    rgba(230, 201, 153, 0.18) 36%,
+    rgba(247, 239, 230, 0.08) 64%,
+    rgba(230, 201, 153, 0.34) 100%
+  );
+  box-shadow:
+    0 20px 46px -22px rgba(0, 0, 0, 0.75),
+    0 0 42px -24px rgba(230, 201, 153, 0.2);
+  transition: box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ceremony-card:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 24px 54px -20px rgba(0, 0, 0, 0.85),
+      0 0 54px -20px rgba(230, 201, 153, 0.3);
+  }
+}
+
+.ceremony-card__inner {
+  border-radius: 15px;
+  padding: 18px 18px 19px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(108, 24, 42, 0.3) 0%, rgba(108, 24, 42, 0) 64%),
+    linear-gradient(180deg, rgba(36, 8, 13, 0.96) 0%, rgba(20, 3, 7, 0.98) 100%);
+}
+
+@media (min-width: 768px) {
+  .ceremony-card__inner {
+    padding: 22px 26px 24px;
+  }
+}
+
+.ceremony-card__label {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(230, 201, 153, 0.76);
+}
+
+.ceremony-card__title {
+  margin: 0;
+  font-family: var(--cer-serif);
+  font-size: clamp(22px, 3vw, 27px);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--cer-ivory);
+}
+
+.ceremony-card__description {
+  margin: 8px 0 0;
+  font-size: clamp(16px, 2vw, 17.5px);
+  line-height: 1.5;
+  color: rgba(247, 239, 230, 0.82);
+}
+
+@media (max-width: 345px) {
+  .ceremony-section {
+    padding-inline: 12px;
+  }
+
+  .ceremony-title {
+    font-size: 56px;
+  }
+
+  .ceremony-card__inner {
+    padding: 16px 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ceremony-title,
+  .ceremony-flourish__gem {
+    filter: none;
+    box-shadow: none;
+  }
+
+  .ceremony-card {
+    transition: none;
+  }
+}
