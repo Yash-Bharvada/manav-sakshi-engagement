@@ -10,6 +10,22 @@
   --ivory: #f7efe6;
   --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --script: "Allura", "Segoe Script", "Brush Script MT", cursive;
+  --background: var(--ruby);
+  --foreground: var(--ivory);
+  --card: #22060b;
+  --primary: var(--champagne);
+  --primary-foreground: var(--ruby);
+  --secondary: var(--ruby-light);
+  --muted-foreground: rgba(247, 239, 230, 0.74);
+  --border: rgba(230, 201, 153, 0.28);
+  --background-rgb: 27 4 8;
+  --foreground-rgb: 247 239 230;
+  --card-rgb: 34 6 11;
+  --primary-rgb: 230 201 153;
+  --primary-foreground-rgb: 27 4 8;
+  --secondary-rgb: 45 7 13;
+  --muted-foreground-rgb: 214 198 184;
+  --border-rgb: 230 201 153;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

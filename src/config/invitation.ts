@@ -59,6 +59,22 @@ export const invitation = {
       },
     ],
   },
+  rsvp: {
+    endpoint: "https://usebasin.com/f/b5ab2c574fec",
+    eyebrow: "Kindly Respond",
+    title: "RSVP",
+    subtitle: "Please let us know if you will be joining our celebration.",
+    attendingOption: "Joyfully Attending",
+    decliningOption: "Regretfully Declining",
+    submitLabel: "Send RSVP",
+    submittingLabel: "Sending...",
+    successTitle: "Thank You",
+    attendingSuccessMessage:
+      "We have received your response and look forward to celebrating with you.",
+    decliningSuccessMessage:
+      "We have received your response. You will be warmly missed on our special day.",
+    anotherResponseLabel: "Submit another response",
+  },
   media: {
     intro: "/media/intro-web.mp4",
     loop: "/media/dance-loop.mp4",

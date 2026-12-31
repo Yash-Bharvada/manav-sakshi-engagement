@@ -34,11 +34,40 @@ function TimelineMilestone({
   reduced: boolean;
 }) {
   const rowRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(rowRef, {
-    once: true,
-    amount: 0.35,
-    margin: "0px 0px -12% 0px",
+
+  // Continuously track each row through the viewport so it reveals on approach
+  // and smoothly fades back out as you scroll past it.
+  const { scrollYProgress } = useScroll({
+    target: rowRef,
+    offset: ["start end", "end start"],
   });
+
+  const cardOpacity = useTransform(
+    scrollYProgress,
+    [0.08, 0.3, 0.68, 0.92],
+    [0, 1, 1, 0],
+  );
+  const cardY = useTransform(
+    scrollYProgress,
+    [0.08, 0.32, 0.68, 0.92],
+    reduced ? [0, 0, 0, 0] : [28, 0, 0, -24],
+  );
+  const cardScale = useTransform(
+    scrollYProgress,
+    [0.08, 0.32, 0.68, 0.92],
+    reduced ? [1, 1, 1, 1] : [0.97, 1, 1, 0.97],
+  );
+
+  const nodeOpacity = useTransform(
+    scrollYProgress,
+    [0.08, 0.3, 0.68, 0.92],
+    [0.35, 1, 1, 0.35],
+  );
+  const dotScale = useTransform(
+    scrollYProgress,
+    [0.08, 0.3, 0.68, 0.92],
+    reduced ? [1, 1, 1, 1] : [0.7, 1.05, 1, 0.72],
+  );
 
   return (
     <div
@@ -50,41 +79,30 @@ function TimelineMilestone({
     >
       {/* Keep the sticky rail free of ancestor transforms so sticky stays active. */}
       <div className="sticky top-28 z-20 flex max-w-[14rem] flex-col self-start md:top-36 md:w-full md:flex-row md:items-center lg:max-w-[17rem]">
-        <div
-          className={cn(
-            "absolute left-0 flex h-9 w-9 items-center justify-center rounded-full border bg-[#1b0408] transition-colors duration-500 md:h-10 md:w-10",
-            isInView
-              ? "border-[#e6c999]/80 shadow-[0_0_20px_rgba(230,201,153,0.28)]"
-              : "border-[#e6c999]/25",
-          )}
+        <motion.div
+          style={{ opacity: nodeOpacity }}
+          className="absolute left-0 flex h-9 w-9 items-center justify-center rounded-full border border-[#e6c999]/75 bg-[#1b0408] shadow-[0_0_20px_rgba(230,201,153,0.28)] md:h-10 md:w-10"
         >
-          <span
+          <motion.span
             aria-hidden="true"
-            className={cn(
-              "h-3 w-3 rounded-full border transition-[transform,background-color,border-color,box-shadow] duration-500 md:h-3.5 md:w-3.5",
-              isInView
-                ? "scale-100 border-[#fff7ea]/80 bg-[#e6c999] shadow-[0_0_12px_rgba(230,201,153,0.75)]"
-                : "scale-75 border-[#e6c999]/35 bg-[#3a0c15]",
-            )}
+            style={{ scale: dotScale }}
+            className="h-3 w-3 rounded-full border border-[#fff7ea]/80 bg-[#e6c999] shadow-[0_0_12px_rgba(230,201,153,0.75)] md:h-3.5 md:w-3.5"
           />
-        </div>
+        </motion.div>
 
-        <h3
-          className={cn(
-            "hidden text-3xl font-semibold tracking-[0.04em] tabular-nums transition-colors duration-500 md:block md:pl-16 lg:pl-20 lg:text-4xl",
-            isInView ? "text-[#f4e2c2]" : "text-[#e6c999]/45",
-          )}
+        <motion.h3
+          style={{ opacity: nodeOpacity }}
+          className="hidden text-3xl font-semibold tracking-[0.04em] tabular-nums text-[#f4e2c2] md:block md:pl-16 lg:pl-20 lg:text-4xl"
         >
           {item.title}
-        </h3>
+        </motion.h3>
       </div>
 
       <motion.div
-        initial={{ opacity: 0, y: reduced ? 0 : 24 }}
-        animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: reduced ? 0 : 24 }}
-        transition={{
-          duration: reduced ? 0.15 : 0.6,
-          ease: [0.22, 1, 0.36, 1],
+        style={{
+          opacity: cardOpacity,
+          y: cardY,
+          scale: cardScale,
         }}
         className="relative w-full pl-12 pr-0 sm:pl-14 md:pl-2"
       >

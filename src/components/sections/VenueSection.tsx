@@ -1,6 +1,10 @@
-import { invitation } from "@/config/invitation";
-import PlaceholderSection from "./PlaceholderSection";
+import EventVenueDetails from "@/components/sections/EventVenueDetails";
+import "./venue.css";
 
 export default function VenueSection() {
-  return <PlaceholderSection id="venue" title={invitation.sectionTitles.venue} />;
+  return (
+    <section id="venue" className="venue-section" aria-labelledby="venue-heading">
+      <EventVenueDetails />
+    </section>
+  );
 }
