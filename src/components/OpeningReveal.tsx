@@ -46,6 +46,9 @@ export default function OpeningReveal() {
   const introMutedRef = useRef(false);
   const bgmActiveRef = useRef(false);
   const bgmFadeFrame = useRef(0);
+  const secondaryPreloadedRef = useRef(false);
+  const cueElsRef = useRef<Record<string, HTMLElement | null>>({});
+  const lastCueValuesRef = useRef<Record<string, string>>({});
   const hero = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const mediaLayer = useRef<HTMLDivElement>(null);
@@ -70,14 +73,29 @@ export default function OpeningReveal() {
     }
   }, []);
 
-  /** Every reveal is evaluated against the actual media clock. */
+  /** Every reveal is evaluated against the actual media clock with cached DOM refs. */
   const draw = useCallback((time: number) => {
     const root = revealRoot.current;
     if (!root) return;
+    const els = cueElsRef.current;
+    const last = lastCueValuesRef.current;
+    const getEl = (key: string) => {
+      if (!(key in els)) {
+        els[key] = root.querySelector<HTMLElement>('[data-cue="' + key + '"]');
+      }
+      return els[key];
+    };
+    const setOpacity = (key: string, el: HTMLElement | null | undefined, value: string) => {
+      const k = key + ":o";
+      if (el && last[k] !== value) {
+        last[k] = value;
+        el.style.opacity = value;
+      }
+    };
     const show = (key: string, at: number, duration: number = cues.fadeDuration) => {
       const progress = cueProgress(time, at, duration);
-      const el = root.querySelector<HTMLElement>('[data-cue="' + key + '"]');
-      if (el) el.style.opacity = String(progress);
+      const el = getEl(key);
+      setOpacity(key, el, String(progress));
       return { progress, el };
     };
     show("lead", cues.leadIn);
@@ -85,20 +103,34 @@ export default function OpeningReveal() {
       const { progress, el } = show(key, at, cues.handwritingDuration);
       if (!el) return;
       if (reducedRef.current) {
-        el.style.clipPath = "none";
+        const k = key + ":c";
+        if (last[k] !== "none") {
+          last[k] = "none";
+          el.style.clipPath = "none";
+        }
       } else {
-        el.style.opacity = progress > 0 ? "1" : "0";
-        el.style.clipPath = "inset(-35% " + (100 - 125 * progress) + "% -35% -25%)";
+        setOpacity(key, el, progress > 0 ? "1" : "0");
+        const clip = "inset(-35% " + (100 - 125 * progress) + "% -35% -25%)";
+        const k = key + ":c";
+        if (last[k] !== clip) {
+          last[k] = clip;
+          el.style.clipPath = clip;
+        }
       }
     };
     revealName("groom", cues.groom);
     const connector = show("connector", cues.connector, cues.connectorDuration);
-    if (connector.el) connector.el.style.transform = reducedRef.current ? "none" : "scale(" + (0.82 + 0.18 * connector.progress) + ")";
+    if (connector.el) {
+      const tf = reducedRef.current ? "none" : "scale(" + (0.82 + 0.18 * connector.progress) + ")";
+      if (last["connector:t"] !== tf) {
+        last["connector:t"] = tf;
+        connector.el.style.transform = tf;
+      }
+    }
     revealName("bride", cues.bride);
     show("invitation", cues.invitation);
-    const scrollProgress = cueProgress(time, cues.scroll, cues.scrollCueDuration);
-    if (cueRoot.current) cueRoot.current.style.opacity = String(scrollProgress);
-    if (readingShade.current) readingShade.current.style.opacity = String(cueProgress(time, cues.leadIn - 0.35, 0.7));
+    setOpacity("scroll", cueRoot.current, String(cueProgress(time, cues.scroll, cues.scrollCueDuration)));
+    setOpacity("shade", readingShade.current, String(cueProgress(time, cues.leadIn - 0.35, 0.7)));
     if (time >= cues.scroll) unlock();
   }, [unlock]);
 
@@ -190,7 +222,25 @@ export default function OpeningReveal() {
           document.fonts.ready,
         ])
       : Promise.resolve();
-    void Promise.all([posterReady, fontsReady]).then(() => {
+    const introReady = new Promise<void>((resolve) => {
+      const video = intro.current;
+      if (!video || video.readyState >= 3) {
+        resolve();
+        return;
+      }
+      const finish = () => {
+        window.clearTimeout(timer);
+        video.removeEventListener("canplay", finish);
+        video.removeEventListener("canplaythrough", finish);
+        video.removeEventListener("error", finish);
+        resolve();
+      };
+      const timer = window.setTimeout(finish, 2500);
+      video.addEventListener("canplay", finish, { once: true });
+      video.addEventListener("canplaythrough", finish, { once: true });
+      video.addEventListener("error", finish, { once: true });
+    });
+    void Promise.all([posterReady, fontsReady, introReady]).then(() => {
       if (active) changePhase("gate");
     });
     return () => {
@@ -304,6 +354,12 @@ export default function OpeningReveal() {
       if (phaseRef.current !== "waiting") return;
       changePhase("intro");
       armWatchdog();
+      // Begin preloading the seamless dance loop only after the intro is already playing.
+      if (!secondaryPreloadedRef.current && loop.current) {
+        secondaryPreloadedRef.current = true;
+        loop.current.preload = "auto";
+        loop.current.load();
+      }
       draw(video.currentTime);
       cancelAnimationFrame(frame.current);
       frame.current = requestAnimationFrame(tick);
@@ -417,7 +473,7 @@ export default function OpeningReveal() {
             muted
             loop
             playsInline
-            preload="auto"
+            preload="none"
             disablePictureInPicture
             onPlaying={onLoopPlaying}
             onError={() => { if (phaseRef.current === "handoff" || phaseRef.current === "loop") { clearWatchdog(); changePhase("complete"); } }}
@@ -470,7 +526,7 @@ export default function OpeningReveal() {
           ref={bgMusic}
           src={media.bgMusic}
           loop
-          preload="auto"
+          preload="none"
           aria-hidden="true"
         />
         {showMute && (
